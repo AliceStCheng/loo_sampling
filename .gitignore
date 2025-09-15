@@ -1,6 +1,6 @@
 /plots/
-results/
-data/
-models/
-__pycache__/
-.ipynb_checkpoints/
+/results/
+/data/
+/models/
+/__pycache__/
+/.ipynb_checkpoints/
