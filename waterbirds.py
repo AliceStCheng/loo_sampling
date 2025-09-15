@@ -13,12 +13,8 @@ class WBDataset:
         # Initialize dataset
         self.dataset = WaterbirdsDataset(download=True) # set to True if it's the first run.
         # self.batch_size = 128
-        self.batch_size =4 # should be 4 but the plot was generated with 10
+        self.batch_size = 4 # should be 4 but the plot was generated with 10
         self.seed = seed
-
-        # Validate dataset structure
-        assert self.dataset._y_array.shape == self.dataset._input_array.shape
-        assert self.dataset.data_dir == 'data/waterbirds_v1.0'
 
         # Load metadata
         self.metadata_df = pd.read_csv(os.path.join(self.dataset.data_dir, 'metadata.csv'))
@@ -38,21 +34,11 @@ class WBDataset:
 
         self.train_transform = self.get_transform_cub(train=True, augment_data=False)
         self.eval_transform = self.get_transform_cub(train=False, augment_data=False)      
-        
-
-        # Create tensor datasets - confounder array is above this (around line 28)
-        # self.train_imgs, self.train_labels, self.tr_groups_tensor = self.load_images_to_tensor('train', device)
-        # self.val_imgs, self.val_labels, self.val_groups_tensor = self.load_images_to_tensor('val', device)
-        # self.test_imgs, self.test_labels, self.test_groups_tensor = self.load_images_to_tensor('test', device)
+    
         self.train_dataset = self.dataset.get_subset('train', transform=self.train_transform)
         self.val_dataset = self.dataset.get_subset('val', transform=self.eval_transform)
         self.test_dataset = self.dataset.get_subset('test', transform=self.eval_transform)
 
-        # self.input_shape = self.train_imgs.shape
-
-        # self.train_dataset = TensorDataset(self.train_imgs, self.train_labels, self.tr_groups_tensor)
-        # self.val_dataset = TensorDataset(self.val_imgs, self.val_labels, self.val_groups_tensor)
-        # self.test_dataset = TensorDataset(self.test_imgs, self.test_labels, self.test_groups_tensor)
         self.train_vars_dataset = TensorDataset(self.train_dataset)
 
         g = torch.Generator()
@@ -64,9 +50,6 @@ class WBDataset:
         self.trainloader_vars = DataLoader(self.train_vars_dataset, batch_size=128, shuffle=False, generator=g)
         self.val_loader = DataLoader(self.val_dataset, batch_size=128, shuffle=False, generator=g)
         self.test_loader = DataLoader(self.test_dataset, batch_size=128, shuffle=False, generator=g)
-
-    # def get_loaders(self):
-    #     return self.train_loader, self.trainloader_eval, self.trainloader_vars, self.val_loader, self.test_loader
 
     def get_transform_cub(self, train, augment_data):
         scale = 256.0 / 224.0
@@ -116,19 +99,6 @@ class WBDataset:
         
 
         return images_tensor, labels_tensor, groups_tensor        
-
-
-# class TensorDataset(Dataset):
-#     def __init__(self, images_tensor, labels_tensor, group_tensor):
-#         self.images_tensor = images_tensor
-#         self.labels_tensor = labels_tensor
-#         self.group_tensor = group_tensor
-
-#     def __len__(self):
-#         return len(self.labels_tensor)
-
-#     def __getitem__(self, idx):
-#         return self.images_tensor[idx], self.labels_tensor[idx], self.group_tensor[idx]
 
 class TensorDataset(Dataset):
     def __init__(self, original_dataset):

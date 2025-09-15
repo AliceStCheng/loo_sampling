@@ -34,7 +34,7 @@ def get_prediction_vars(net, trainloader_vars, weight_decay, nc=2, version='kfac
     return fvars#.tolist()
     
 
-def get_estimated_nll(residuals, vars, logits, all_targets, device, eps=1e-9):
+def get_estimated_nll(residuals, vars, logits, all_targets, eps=1e-9):
     true_class_variance = vars[torch.arange(len(all_targets)), all_targets]
     sensitivities = residuals * true_class_variance
     
