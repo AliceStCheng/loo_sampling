@@ -2,5 +2,7 @@
 /results/
 /data/
 /models/
-/__pycache__/
-/.ipynb_checkpoints/
+/archive/
+
+__pycache__/
+.ipynb_checkpoints/
