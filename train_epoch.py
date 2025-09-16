@@ -24,23 +24,21 @@ def run_epoch(model, opt, train_loader, trainloader_eval, trainloader_vars, weig
         pointwise_loss = loss_fn_pointwise(y_hat, y.long())
         scalar_loss = pointwise_loss.mean()
 
-        if batch_idx % 10 == 0:
-            model.eval()
-            with torch.no_grad():
-                residuals, logits = evaluate_train(model, opt, trainloader_eval)  # these are torch tensors
-                vars = get_prediction_vars(model, trainloader_vars, weight_decay)
-                loo_score = get_estimated_nll(residuals, torch.tensor(vars), logits, train_targets)
+        if batch_idx % 10 == 0:            
+            residuals, logits = evaluate_train(model, opt, trainloader_eval)  # these are torch tensors
+            vars = get_prediction_vars(model, trainloader_vars, weight_decay)
+            loo_score = get_estimated_nll(residuals, torch.tensor(vars), logits, train_targets)
 
-                normalized_loo = loo_score/sum(loo_score)
-                kl_divergence = F.kl_div((normalized_loo + eps).log(), normalised_rwg_weights, reduction='sum')
-                reverse_kl_divergence = F.kl_div(normalised_rwg_weights, (normalized_loo + eps).log(), reduction='sum')
-                print(kl_divergence)
+            normalized_loo = loo_score/sum(loo_score)
+            kl_divergence = F.kl_div((normalized_loo + eps).log(), normalised_rwg_weights, reduction='sum')
+            reverse_kl_divergence = F.kl_div(normalised_rwg_weights, (normalized_loo + eps).log(), reduction='sum')
+            print(kl_divergence)
 
-                loo_stats[batch_idx] = { # gives number of batches
-                    'loo_score': loo_score.detach().cpu().tolist(),
-                    'kl_divergence': kl_divergence.item(),
-                    'reverse_kl_divergence': reverse_kl_divergence.item(),
-                    'pointwise_loss': pointwise_loss.detach().cpu().tolist()
+            loo_stats[batch_idx] = { # gives number of batches
+                'loo_score': loo_score.detach().cpu().tolist(),
+                'kl_divergence': kl_divergence.item(),
+                'reverse_kl_divergence': reverse_kl_divergence.item(),
+                'pointwise_loss': pointwise_loss.detach().cpu().tolist()
                 }
             # write_to_csv(f'results/loo_score', f'erm_loo_score_{run+1}_batch_{batch_idx*4}.csv', loo_score) # you have accidentally saved this as erm_train_losses before. 
             # write_to_csv(f'results/kl_divs', f'erm_kl_divs_{run+1}_batch_{batch_idx*4}.csv', loo_score)

@@ -151,15 +151,15 @@ for run in range(N_runs):
                 means_history[group_id].append(mean_val)
                 stds_history[group_id].append(std_val)
 
-        with open(f'loo_stats_{epoch}_run_{run+1}.json', 'w') as f:
+        with open(f'results/loo_stats_epoch_{epoch}_run_{run+1}.json', 'w') as f:
             json.dump(loo_stats, f, indent=4) # indexed by batch number, not by metric. Access the saved file via pandas. 
 
         write_to_csv(f'results', f'erm_train_losses_epoch_{epoch}_run_{run+1}.csv', train_losses)
         write_to_csv(f'results', f'erm_train_accs_epoch_{epoch}_run_{run+1}.csv', train_accs)
         write_to_csv(f'results', f'erm_train_waccs_epoch_{epoch}_run_{run+1}.csv', waccs)
 
-        plot_boxplot(trainloader_eval, loo_score, rwg_weights, plot_dir, f"loo_box_plots__run_{run+1}_epoch_{epoch+1}_ERM_params.png")
-        plot_group_means(epoch, means_history, stds_history, group_counts)
+        # plot_boxplot(trainloader_eval, loo_score, rwg_weights, plot_dir, f"loo_box_plots__run_{run+1}_epoch_{epoch+1}_ERM_params.png")
+        # plot_group_means(epoch, means_history, stds_history, group_counts)
 
         # plt.figure()
         # plt.plot(train_accs)
@@ -173,6 +173,9 @@ for run in range(N_runs):
 
         # plt.close()
         torch.cuda.empty_cache()
+    del model
+    del opt
+    torch.cuda.empty_cache()
     show_notification("Finished training", "ERM has finished training one epoch.")
 
 show_notification("End of script", "Run finished successfully")

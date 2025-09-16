@@ -3,6 +3,10 @@
 /data/
 /models/
 /archive/
+/backup/
+
+/backup.py
 
 __pycache__/
 .ipynb_checkpoints/
+
