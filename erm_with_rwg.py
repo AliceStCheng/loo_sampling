@@ -99,9 +99,6 @@ plot_boxplot(trainloader_eval, loo_score, rwg_weights, plot_dir, "after_init_mod
 
 normalised_rwg_weights = rwg_weights/sum(rwg_weights)
 
-# ks_test = kstest(normalized_loo, 'norm', args=(normalized_loo.mean(), normalized_loo.std()))
-# kl_divergence = torch.sum(normalised_rwg_weights*torch.log(normalised_rwg_weights/normalized_loo))
-
 # model = models.resnet50(pretrained=True)
 # num_ftrs = model.fc.in_features
 # model.fc = nn.Linear(num_ftrs, wb.n_classes)
