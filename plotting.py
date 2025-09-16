@@ -6,23 +6,42 @@ import pandas as pd
 import os
 import numpy as np
 
-# --- Global Setup for Publication-Quality Plots ---
-# Apply a style sheet suitable for academic papers
-plt.style.use('seaborn-v0_8-paper')
+# # --- Global Setup for Publication-Quality Plots ---
+# # Apply a style sheet suitable for academic papers
+# plt.style.use('seaborn-v0_8-paper')
 
-# Set fonts and sizes to match a NeurIPS paper
-plt.rcParams.update({
-    "font.family": "serif",
-    "font.serif": ["Times", "DejaVu Serif", "Computer Modern Roman"],
-    "font.size": 8,                         # Base font size
-    "axes.labelsize": 8,
-    "axes.titlesize": 8,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 7,                   # Legend can be slightly smaller
-    "figure.dpi": 300,                      # High resolution for print
-})
-# ----------------------------------------------------
+# # Set fonts and sizes to match a NeurIPS paper
+# plt.rcParams.update({
+#     "font.family": "serif",
+#     "font.serif": ["Times", "DejaVu Serif", "Computer Modern Roman"],
+#     "font.size": 8,                         # Base font size
+#     "axes.labelsize": 8,
+#     "axes.titlesize": 8,
+#     "xtick.labelsize": 8,
+#     "ytick.labelsize": 8,
+#     "legend.fontsize": 7,                   # Legend can be slightly smaller
+#     "figure.dpi": 300,                      # High resolution for print
+# })
+# # ----------------------------------------------------
+def set_iclr_style():
+    """Sets the style for conference-ready plots."""
+    # Use a clean and professional seaborn style
+    sns.set_theme(style="whitegrid")
+
+    # Update matplotlib's parameters for font sizes and line widths
+    plt.rcParams.update({
+        'font.family': 'serif',  # Use a serif font like Times New Roman
+        'font.size': 14,  # Base font size
+        'axes.labelsize': 16,  # X and Y axis labels
+        'axes.titlesize': 18,  # Plot title
+        'xtick.labelsize': 14,  # X tick labels
+        'ytick.labelsize': 14,  # Y tick labels
+        'legend.fontsize': 14,  # Legend font size
+        'lines.linewidth': 2.5,  # Line width
+        'lines.markersize': 8,  # Marker size
+    })
+    
+set_iclr_style()
 
 def plot_boxplot(trainloader_eval, loo_score, rwg_weights, foldername, filename, waterbirds=True):
     groups = [group for _, _, group in trainloader_eval.dataset]
@@ -176,3 +195,4 @@ def plot_weight_distribution(model, epoch):
     axes[-1].set_xlabel('Weight Value')
     plt.tight_layout() 
     plt.savefig(f"plots/model_weights_waterbirds_epoch_{epoch}_ERM_params.png")
+
