@@ -71,7 +71,7 @@ def plot_boxplot(trainloader_eval, loo_score, rwg_weights, foldername, filename,
     df['Group'] = df['Group'].astype('category')
     
     
-    plt.figure(figsize=(3.5, 2.8)) 
+    # plt.figure(figsize=(3.5, 2.8)) 
     ax = sns.boxplot(x="Group", y="LOO Score", data=df)
 
     group_rwg_weights = df.groupby('Group')['RWG weights'].mean()
@@ -89,15 +89,15 @@ def plot_boxplot(trainloader_eval, loo_score, rwg_weights, foldername, filename,
     ax.set_title("LOO Scores by Group for Waterbirds")
     ax.set_xlabel("Group")
     ax.set_ylabel("LOO Score")
-    ax.grid(True, linestyle='--', alpha=0.6)
+    # ax.grid(True, linestyle='--', alpha=0.6)
     ax.yaxis.set_major_formatter(ScalarFormatter(useMathText=True))
     
     if not os.path.exists(f"{foldername}/boxplots/"):
         os.makedirs(f"{foldername}/boxplots/")
 
-    # Remove top and right borders for a cleaner look
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
+    # # Remove top and right borders for a cleaner look
+    # ax.spines['top'].set_visible(False)
+    # ax.spines['right'].set_visible(False)
     
     plt.tight_layout()
     # Save as a png vector file with tight bounding box
@@ -108,7 +108,7 @@ def plot_boxplot(trainloader_eval, loo_score, rwg_weights, foldername, filename,
 
 def plot_accuracies(train_accs, avg_val_accs, waccs, save_path):
     # Set the figure size for a single column width
-    plt.figure(figsize=(3.5, 2.5))
+    # plt.figure(figsize=(3.5, 2.5))
     ax = plt.gca() # Get current axes
 
     # Use different markers and line styles for clarity and accessibility
@@ -119,11 +119,11 @@ def plot_accuracies(train_accs, avg_val_accs, waccs, save_path):
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy")
     plt.legend()
-    plt.grid(True, linestyle='--', alpha=0.6)
+    # plt.grid(True, linestyle='--', alpha=0.6)
 
     # Remove top and right borders
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
+    # ax.spines['top'].set_visible(False)
+    # ax.spines['right'].set_visible(False)
 
     plt.tight_layout()
     # Save as a png vector file with tight bounding box

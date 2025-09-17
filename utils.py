@@ -7,6 +7,7 @@ from collections import defaultdict
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.metrics import roc_auc_score
+from scipy import stats
 
 import notify2
 
@@ -128,3 +129,13 @@ def plot_across_lambdas(model_metric_1, model_metric_2, train_lam, model_name_1=
     plt.savefig(f"{save_dir}/{train_lam}/{metric_name}_between_{model_name_1}_and_{model_name_2}.png")
     plt.show()
     plt.close()
+
+def get_ad_statistic(data_list):
+    # The A-D test requires at least 8 samples in scipy
+    if len(data_list) < 8:
+        return np.nan # Return NaN if the list is too short
+    try:
+        result = stats.anderson(data_list, dist='norm')
+        return result.statistic
+    except Exception:
+        return np.nan

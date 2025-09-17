@@ -3,7 +3,7 @@ import glob
 import re
 
 # Use a glob pattern to find all relevant json files
-file_paths = glob.glob('results/across_5_runs_erm/loo_stats_*_run_*.json')
+file_paths = glob.glob('results/jtt_hyperparameters_kfac/loo_stats_epoch_*.json')
 
 # A list to hold the individual DataFrames
 all_run_data = []
@@ -11,17 +11,17 @@ all_run_data = []
 for path in file_paths:
     # --- 1. Extract run number from the filename using regex ---
     # This pattern looks for 'run_' followed by one or more digits
-    match = re.search(r'run_(\d+)', path)
+    match = re.search(r'epoch_(\d+)', path)
     if not match:
         continue # Skip files that don't match the pattern
-    run_number = int(match.group(1))
+    epoch_number = int(match.group(1))
 
     # --- 2. Load the JSON into a DataFrame ---
     # 'orient="index"' correctly interprets your keys ('10', '20') as rows
     temp_df = pd.read_json(path, orient='index')
 
     # --- 3. Add metadata from the filename ---
-    temp_df['run'] = run_number # Add the run number as a new column
+    temp_df['epoch'] = epoch_number  # Add the run number as a new column
     
     # The batch numbers ('10', '20') are the index, let's make them a column
     temp_df.reset_index(inplace=True)
@@ -34,6 +34,7 @@ df = pd.concat(all_run_data, ignore_index=True)
 
 # Display the first few rows of the combined DataFrame
 print(df.head())
-df_cleaned = df.drop(columns=['reverse_kl_divergence'])
-print(df_cleaned.head())
-df_cleaned.to_csv("results/loo_summary_across_5_runs.csv")
+if 'idx' in df.columns:
+    df = df.drop(columns=['idx'])
+print(df.head())
+df.to_csv("results/jtt_hyperparameters_kfac/loo_summary_across_5_runs.csv")
