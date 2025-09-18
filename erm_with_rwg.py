@@ -108,7 +108,7 @@ normalised_rwg_weights = rwg_weights/sum(rwg_weights)
 # model.cuda()
 # opt = torch.optim.SGD(model.parameters(), lr=1e-5, momentum=0.9, weight_decay=0) # RWG hyperparameters
 
-N_runs = 5
+N_runs = 1
 for run in range(N_runs):
 
     results_dir = f'results/{run}'
