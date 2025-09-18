@@ -9,11 +9,11 @@ import os
 import numpy as np
 
 class WBDataset:
-    def __init__(self, device, seed=0):
+    def __init__(self, device, seed):
         # Initialize dataset
         self.dataset = WaterbirdsDataset(download=True) # set to True if it's the first run.
-        # self.batch_size = 128
-        self.batch_size = 4 # should be 4 but the plot was generated with 10
+        self.batch_size = 128
+        # self.batch_size = 4 # should be 4 but the plot was generated with 10
         self.seed = seed
 
         # Load metadata
