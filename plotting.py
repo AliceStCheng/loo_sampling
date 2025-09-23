@@ -92,8 +92,8 @@ def plot_boxplot(trainloader_eval, loo_score, rwg_weights, foldername, filename,
     # ax.grid(True, linestyle='--', alpha=0.6)
     ax.yaxis.set_major_formatter(ScalarFormatter(useMathText=True))
     
-    if not os.path.exists(f"{foldername}/boxplots/"):
-        os.makedirs(f"{foldername}/boxplots/")
+    # if not os.path.exists(f"{foldername}/boxplots/"):
+    #     os.makedirs(f"{foldername}/boxplots/")
 
     # # Remove top and right borders for a cleaner look
     # ax.spines['top'].set_visible(False)

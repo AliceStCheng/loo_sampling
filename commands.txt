@@ -1,0 +1,3 @@
+# python erm_with_loo.py
+python erm.py
+python rwg.py
