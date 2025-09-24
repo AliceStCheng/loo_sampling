@@ -1,4 +1,6 @@
 import torch
+from utils import clamp
+
 def evaluate_train(model, opt, train_loader, eps=1e-9):
     """
     Returns list of residuals and logits during training (for binary classification with 2 logits and CrossEntropyLoss).
@@ -20,13 +22,18 @@ def evaluate_train(model, opt, train_loader, eps=1e-9):
             true_class_probs = probs[torch.arange(len(y)), y]
 
             residuals = true_class_probs - 1.0  # or just probs - y_one_hot if needed
-            residuals = residuals.clamp(min=eps)
+            print("\nIn loop residuals: ", residuals)
+            residuals = clamp(1e-9, residuals)
 
-            res_list.extend(residuals.cpu().tolist())
-            logits_list.extend(logits.cpu().tolist())
+            # res_list.extend(residuals.cpu().tolist())
+            # logits_list.extend(logits.cpu().tolist())
+            res_list.append(residuals.cpu())
+            logits_list.append(logits.cpu())
 
-        res_list = torch.tensor(res_list)
-        logits_list = torch.tensor(logits_list)
+        # res_list = torch.tensor(res_list)
+        # logits_list = torch.tensor(logits_list)
+        res_list = torch.cat(res_list)
+        logits_list = torch.cat(logits_list)
 
     return res_list, logits_list
 
