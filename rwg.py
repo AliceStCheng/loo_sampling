@@ -63,7 +63,7 @@ for run in range(N_runs):
     model.fc = nn.Linear(num_ftrs, wb.n_classes)
 
     model.cuda()
-    opt = torch.optim.SGD(model.parameters(), lr=1e-5, momentum=0.9, weight_decay=0) # RWG hyperparameters
+    opt = torch.optim.SGD(model.parameters(), lr=1e-5, momentum=0.9, weight_decay=1e-0) # RWG hyperparameters
 
     train_losses = []
     train_accs = []

@@ -12,7 +12,8 @@ from loo_estimate import get_prediction_vars, get_estimated_nll
 from utils import save_network, write_to_csv, show_notification, evaluate_metrics, get_loader_targets
 from tqdm import tqdm
 from waterbirds import WBDataset
-
+from plotting import plot_boxplot
+from utils import get_group_frequencies
 # from utils import get_group_frequencies
 # from plotting import plot_boxplot, plot_group_means, plot_weight_distribution
 
@@ -82,18 +83,23 @@ for run in range(N_runs):
 
     train_loss, train_acc = run_epoch(model, opt, train_loader)
     residuals, logits = evaluate_train(model, opt, trainloader_eval)  # these are torch tensors
+    assert torch.unique(residuals).numel() > 1, residuals
     vars = get_prediction_vars(model, trainloader_vars, weight_decay)
     loo_score = get_estimated_nll(residuals, torch.tensor(vars), logits, train_targets)
-
+    assert torch.unique(loo_score).numel() > 1, loo_score
+    group_counts, rwg_weights = get_group_frequencies(train_group_labels)
+    plot_boxplot(trainloader_eval, loo_score, rwg_weights, "plots/debug", "after_init_model_test_with_modified_WB.png")
     sampler = torch.utils.data.WeightedRandomSampler(loo_score, len(loo_score), replacement=True) # doesn't work for 1 as loo score is approaching zero as lam approaches 1.0
-    resampled_train_loader = torch.utils.data.DataLoader(train_data, batch_size=128, sampler=sampler)
+    resampled_train_loader = torch.utils.data.DataLoader(train_data, batch_size=4, sampler=sampler) # RWG had 2 but that's too small for BatchNorm
 
     model = models.resnet50(pretrained=True)
     num_ftrs = model.fc.in_features
     model.fc = nn.Linear(num_ftrs, wb.n_classes)
 
     model.cuda()
-    opt = torch.optim.SGD(model.parameters(), lr=1e-5, momentum=0.9, weight_decay=0) # RWG hyperparameters
+    # opt = torch.optim.SGD(model.parameters(), lr=1e-5, momentum=0.9, weight_decay=1e0) # RWG hyperparameters it's 1e-0
+    opt = torch.optim.SGD(model.parameters(), lr=1e-5, momentum=0.9, weight_decay=1e0) # RWG hyperparameters it's 1e-0
+    # opt = torch.optim.SGD(model.parameters(), lr=1e-4, momentum=0.9, weight_decay=1e-3) # ERM hyperparameters 
 
     train_losses = []
     train_accs = []

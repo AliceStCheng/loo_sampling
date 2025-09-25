@@ -22,7 +22,7 @@ def evaluate_train(model, opt, train_loader, eps=1e-9):
             true_class_probs = probs[torch.arange(len(y)), y]
 
             residuals = true_class_probs - 1.0  # or just probs - y_one_hot if needed
-            print("\nIn loop residuals: ", residuals)
+            # print("\nIn loop residuals: ", residuals)
             residuals = clamp(1e-9, residuals)
 
             # res_list.extend(residuals.cpu().tolist())
