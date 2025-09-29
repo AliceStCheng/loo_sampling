@@ -74,7 +74,7 @@ def plot_boxplot(trainloader_eval, loo_score, rwg_weights, foldername, filename,
     # plt.figure(figsize=(3.5, 2.8)) 
     ax = sns.boxplot(x="Group", y="LOO Score", data=df)
 
-    group_rwg_weights = df.groupby('Group')['RWG weights'].mean()
+    group_rwg_weights = df.groupby('Group', observed=False)['RWG weights'].mean()
 
     for i, rwg_weight in enumerate(group_rwg_weights):
         ax.hlines(

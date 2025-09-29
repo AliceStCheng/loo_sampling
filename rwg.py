@@ -82,8 +82,10 @@ for run in range(N_runs):
         write_to_csv(results_dir, f'rwg_train_losses_run_{run+1}.csv', train_losses)
         write_to_csv(results_dir, f'rwg_train_accs_run_{run+1}.csv', train_accs)
         write_to_csv(results_dir, f'rwg_val_accs_run_{run+1}.csv', avg_val_accs)
-        write_to_csv(results_dir, f'rwg_train_waccs_run_{run+1}.csv', waccs)
+        write_to_csv(results_dir, f'rwg_val_waccs_run_{run+1}.csv', waccs)
 
+        if wacc == 0.0:
+            break
         torch.cuda.empty_cache()
     del model
     del opt

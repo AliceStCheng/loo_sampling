@@ -38,7 +38,7 @@ def show_notification(title, message):
 def get_group_frequencies(train_group_labels):    
     group_labels, group_counts_arr = np.unique(train_group_labels, return_counts=True)
     group_counts = dict(zip(group_labels, group_counts_arr))
-    print(f"\n\nGroup Counts: {group_counts}\n\n\n")
+    # print(f"\n\nGroup Counts: {group_counts}\n\n\n")
     sample_weights = torch.zeros(len(train_group_labels), dtype=torch.float32)
     for group_label, group_count in group_counts.items():
         mask = (train_group_labels == group_label)

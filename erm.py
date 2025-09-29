@@ -74,7 +74,7 @@ for run in range(N_runs):
         write_to_csv(results_dir, f'erm_train_losses_run_{run+1}.csv', train_losses)
         write_to_csv(results_dir, f'erm_train_accs_run_{run+1}.csv', train_accs)
         write_to_csv(results_dir, f'erm_val_accs_run_{run+1}.csv', avg_val_accs)
-        write_to_csv(results_dir, f'erm_train_waccs_run_{run+1}.csv', waccs)
+        write_to_csv(results_dir, f'erm_val_waccs_run_{run+1}.csv', waccs)
 
         torch.cuda.empty_cache()
     del model

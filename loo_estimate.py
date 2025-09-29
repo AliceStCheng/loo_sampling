@@ -4,9 +4,11 @@ from laplace import Laplace
 from laplace.curvature import AsdlGGN
 import torch
 from torch.utils.data import DataLoader
-from torch.func import jacrev, vmap
 import torch.nn.functional as F
 
+
+import torch
+import torch.nn.functional as F
 
 def get_prediction_vars(net, trainloader_vars, weight_decay, nc=2, version='diag', device='cuda'):
     hessian_structure = 'diag'
