@@ -1,3 +1,6 @@
-python erm_with_loo.py
-# python erm.py
+python erm_with_loo.py 
+# python erm_with_loo.py --init_epochs 3
+# python erm_with_loo.py --init_epochs 4
+# python erm_with_loo.py --init_epochs 5
 python rwg.py
+python erm.py

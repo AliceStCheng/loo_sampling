@@ -27,20 +27,23 @@ The key difference here is that the batch size for every dataloader is kept at 1
 """
 
 parser = argparse.ArgumentParser(description="Run ERM, with LOO Upsampling")
-parser.add_argument("--save_dir_name", type=str, default='test') 
 parser.add_argument("--epochs", type=int, default=300, help="Number of epochs")
 args = parser.parse_args()
 
 print("\nRun ERM, with LOO Upsampling\n")
 
 
-N_runs = 5
+N_runs = 1
 seeds_used = []
 for run in range(N_runs):
-
-    results_dir = f'results/loo_weighted_erm_5_runs/run_{run}'
+    run = 6
+    results_dir = f'results/with_test/loo_weighted_erm_5_runs/run_{run}'
     if not os.path.exists(results_dir):
         os.makedirs(results_dir)
+    plots_dir = f'plots/with_test/loo_weighted_erm_5_runs/run_{run}'
+    if not os.path.exists(plots_dir):
+        os.makedirs(plots_dir)
+
 
     seed = np.random.randint(100)
     print("SEED: ", seed)
@@ -88,7 +91,7 @@ for run in range(N_runs):
     loo_score = get_estimated_nll(residuals, torch.tensor(vars), logits, train_targets)
     assert torch.unique(loo_score).numel() > 1, loo_score
     group_counts, rwg_weights = get_group_frequencies(train_group_labels)
-    plot_boxplot(trainloader_eval, loo_score, rwg_weights, "plots/debug", "after_init_model_test_with_modified_WB.png")
+    plot_boxplot(trainloader_eval, loo_score, rwg_weights, plots_dir, 'louis_init_boxplot_wb')
     sampler = torch.utils.data.WeightedRandomSampler(loo_score, len(loo_score), replacement=True) # doesn't work for 1 as loo score is approaching zero as lam approaches 1.0
     resampled_train_loader = torch.utils.data.DataLoader(train_data, batch_size=4, sampler=sampler) # RWG had 2 but that's too small for BatchNorm
 
@@ -105,6 +108,8 @@ for run in range(N_runs):
     train_accs = []
     avg_val_accs = []
     waccs = []
+    avg_test_accs = []
+    test_waccs = []
 
     for epoch in tqdm(range(N_epochs), "Epochs", total=N_epochs):
         train_loss, train_acc = run_epoch(model, opt, resampled_train_loader)
@@ -112,15 +117,23 @@ for run in range(N_runs):
         train_accs.append(train_acc)    
 
         _, avg_val_acc, wacc = evaluate_metrics(val_loader, model)
+        _, avg_test_acc, test_wacc = evaluate_metrics(test_loader, model)
         avg_val_accs.append(avg_val_acc)
         waccs.append(wacc)
+        avg_test_accs.append(avg_test_acc)
+        test_waccs.append(test_wacc)
 
         write_to_csv(results_dir, f'loo_weighted_erm_train_losses_run_{run+1}.csv', train_losses)
         write_to_csv(results_dir, f'loo_weighted_erm_train_accs_run_{run+1}.csv', train_accs)
         write_to_csv(results_dir, f'loo_weighted_erm_val_accs_run_{run+1}.csv', avg_val_accs)
-        write_to_csv(results_dir, f'loo_weighted_erm_train_waccs_run_{run+1}.csv', waccs)
-
+        write_to_csv(results_dir, f'loo_weighted_erm_val_waccs_run_{run+1}.csv', waccs)
+        write_to_csv(results_dir, f'loo_weighted_erm_test_accs_run_{run+1}.csv', avg_test_accs)
+        write_to_csv(results_dir, f'loo_weighted_erm_test_waccs_run_{run+1}.csv', test_waccs)
+        
+        if len(waccs) >= 2 and waccs[-2:] == [0, 0]:
+            break
         torch.cuda.empty_cache()
+        
     del model
     del opt
     torch.cuda.empty_cache()

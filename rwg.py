@@ -26,7 +26,7 @@ N_runs = 5
 seeds_used = []
 for run in range(N_runs):
 
-    results_dir = f'results/rwg_5_runs/run_{run}'
+    results_dir = f'results/with_test/rwg_5_runs/run_{run}'
     if not os.path.exists(results_dir):
         os.makedirs(results_dir)
 
@@ -69,6 +69,8 @@ for run in range(N_runs):
     train_accs = []
     avg_val_accs = []
     waccs = []
+    avg_test_accs = []
+    test_waccs = []
 
     for epoch in tqdm(range(N_epochs), "Epochs", total=N_epochs):
         train_loss, train_acc = run_epoch(model, opt, resampled_train_loader)
@@ -76,14 +78,21 @@ for run in range(N_runs):
         train_accs.append(train_acc)    
 
         _, avg_val_acc, wacc = evaluate_metrics(val_loader, model)
+        _, avg_test_acc, test_wacc = evaluate_metrics(test_loader, model)
         avg_val_accs.append(avg_val_acc)
         waccs.append(wacc)
+        avg_test_accs.append(avg_test_acc)
+        test_waccs.append(test_wacc)
 
         write_to_csv(results_dir, f'rwg_train_losses_run_{run+1}.csv', train_losses)
         write_to_csv(results_dir, f'rwg_train_accs_run_{run+1}.csv', train_accs)
         write_to_csv(results_dir, f'rwg_val_accs_run_{run+1}.csv', avg_val_accs)
-        write_to_csv(results_dir, f'rwg_train_waccs_run_{run+1}.csv', waccs)
+        write_to_csv(results_dir, f'rwg_val_waccs_run_{run+1}.csv', waccs)
+        write_to_csv(results_dir, f'rwg_test_accs_run_{run+1}.csv', avg_test_accs)
+        write_to_csv(results_dir, f'rwg_test_waccs_run_{run+1}.csv', test_waccs)
 
+        if len(waccs) >= 2 and waccs[-2:] == [0, 0]:
+            break
         torch.cuda.empty_cache()
     del model
     del opt
