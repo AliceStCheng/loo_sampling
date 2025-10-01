@@ -36,7 +36,7 @@ print("\nRun ERM, with LOO Upsampling\n")
 N_runs = 1
 seeds_used = []
 for run in range(N_runs):
-    run = 6
+
     results_dir = f'results/with_test/loo_weighted_erm_5_runs/run_{run}'
     if not os.path.exists(results_dir):
         os.makedirs(results_dir)
