@@ -4,6 +4,7 @@
 /models/
 /archive/
 /backup/
+/to_repo/
 
 /backup.py
 

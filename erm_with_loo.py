@@ -130,8 +130,7 @@ for run in range(N_runs):
         write_to_csv(results_dir, f'loo_weighted_erm_test_accs_run_{run+1}.csv', avg_test_accs)
         write_to_csv(results_dir, f'loo_weighted_erm_test_waccs_run_{run+1}.csv', test_waccs)
         
-        if len(waccs) >= 2 and waccs[-2:] == [0, 0]:
-            break
+       
         torch.cuda.empty_cache()
         
     del model

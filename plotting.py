@@ -23,25 +23,127 @@ import numpy as np
 #     "figure.dpi": 300,                      # High resolution for print
 # })
 # # ----------------------------------------------------
-def set_iclr_style():
-    """Sets the style for conference-ready plots."""
-    # Use a clean and professional seaborn style
-    sns.set_theme(style="whitegrid")
+# def set_iclr_style():
+#     """Sets the style for conference-ready plots."""
+#     # Use a clean and professional seaborn style
+#     sns.set_theme(style="whitegrid")
 
-    # Update matplotlib's parameters for font sizes and line widths
-    plt.rcParams.update({
-        'font.family': 'serif',  # Use a serif font like Times New Roman
-        'font.size': 14,  # Base font size
-        'axes.labelsize': 16,  # X and Y axis labels
-        'axes.titlesize': 18,  # Plot title
-        'xtick.labelsize': 14,  # X tick labels
-        'ytick.labelsize': 14,  # Y tick labels
-        'legend.fontsize': 14,  # Legend font size
-        'lines.linewidth': 2.5,  # Line width
-        'lines.markersize': 8,  # Marker size
-    })
+#     # Update matplotlib's parameters for font sizes and line widths
+#     plt.rcParams.update({
+#         'font.family': 'serif',  # Use a serif font like Times New Roman
+#         'font.size': 14,  # Base font size
+#         'axes.labelsize': 16,  # X and Y axis labels
+#         'axes.titlesize': 18,  # Plot title
+#         'xtick.labelsize': 14,  # X tick labels
+#         'ytick.labelsize': 14,  # Y tick labels
+#         'legend.fontsize': 14,  # Legend font size
+#         'lines.linewidth': 2.5,  # Line width
+#         'lines.markersize': 8,  # Marker size
+#     })
     
-set_iclr_style()
+# set_iclr_style()
+
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from matplotlib.ticker import ScalarFormatter
+import torch
+import os
+
+def plot_violinplot(trainloader_eval, loo_score, rwg_weights, foldername, filename, waterbirds=True):
+    """
+    Generates and saves a violin plot of LOO scores, grouped by category, 
+    with mean RWG weights overlaid as horizontal lines.
+    """
+    # Extract group information from the dataset
+    groups = [group for _, _, group in trainloader_eval.dataset]
+
+    # Define group names for the Waterbirds dataset
+    group_names = ['WB_W', 'LB_W', 'WB_L', 'LB_L']
+    unique_tensor_tuples = sorted(list(set(tuple(t.tolist()) for t in groups)))
+    group_map = {tensor_tuple: i for i, tensor_tuple in enumerate(unique_tensor_tuples)}
+    group_ids = [group_map[tuple(t.tolist())] for t in groups]
+    groups_tensor = torch.tensor(group_ids)
+   
+    # Get group labels and their counts for labeling the plot
+    group_labels, group_counts = torch.unique(groups_tensor, return_counts=True)
+
+    print(f"Unique Groups: {group_labels.tolist()}")
+    print(f"Frequencies:   {group_counts.tolist()}")
+    assert len(groups_tensor) == len(loo_score), "Mismatch between number of scores and groups"
+
+    # Create a pandas DataFrame for easy plotting with seaborn
+    df = pd.DataFrame({
+        "LOO Score": loo_score / sum(loo_score).numpy(),
+        "RWG weights": rwg_weights / sum(rwg_weights),
+        "Group": groups_tensor.numpy()
+    })
+
+    # ax = sns.violinplot(x="Group", y="LOO Score", data=df, inner='quart', palette='muted')
+    fig, ax = plt.subplots()
+
+    # 2. Prepare data: Matplotlib needs a list of arrays, one for each group's scores
+    unique_groups = sorted(df['Group'].unique())
+    print(unique_groups)
+    grouped_scores = [df['LOO Score'][df['Group'] == group] for group in unique_groups]
+    parts = ax.violinplot(
+        grouped_scores,
+        )
+
+    # for violin in ax.collections:      
+    #   # This ensures the outline is gone, as requested previously
+    #   violin.set_edgecolor('none')
+
+    # for line in ax.lines:
+    #     line.set_linewidth(1.2)
+
+    # Calculate the mean RWG weight for each group to overlay on the plot
+    group_rwg_weights = df.groupby('Group')['RWG weights'].mean()
+    for i, rwg_weight in enumerate(group_rwg_weights):
+        position = i + 1
+        ax.hlines(
+            y=rwg_weight, xmin=position - 0.4, xmax=position + 0.4,
+            colors='red', linestyles='--', label='Mean RWG' if i == 0 else ""
+        )
+    # # Draw horizontal lines for the mean RWG weights
+    # for i, rwg_weight in enumerate(group_rwg_weights):
+    #     ax.hlines(
+    #         y=rwg_weight, xmin=i - 0.4, xmax=i + 0.4,
+    #         colors='red', linestyles='--', label='Mean RWG' if i == 0 else ""
+    #     )
+    
+    # Add a legend for the RWG lines
+    if not group_rwg_weights.empty:
+        ax.legend()
+    
+    # --- Plot Customization ---
+    # Set custom x-axis tick labels to include group names and counts
+    x_tick_labels = [f'{name}\n(n={count})' for name, count in zip(group_names, group_counts)]
+    # plt.xticks(ticks=ax.get_xticks(), labels=x_tick_labels)
+    # ax.set_xticks(range(len(x_tick_labels))) 
+    ax.set_xticks(np.arange(1, len(x_tick_labels) + 1))
+    ax.set_xticklabels(x_tick_labels)
+    # ax.set_xticklabels(labels=x_tick_labels)
+    
+    # Set titles and labels
+    # ax.set_title("LOO Score Distribution by Group")
+    ax.set_xlabel("Groups")
+    ax.set_ylabel("Instance weights")
+    
+    # Improve aesthetics by removing top and right spines
+    # ax.spines['top'].set_visible(False)
+    # ax.spines['right'].set_visible(False)
+    
+    plt.tight_layout()
+    
+    # Create the output directory if it doesn't exist
+    output_dir = f"{foldername}/violinplots/"
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
+
+    # Save the plot
+    plt.savefig(f"{output_dir}{filename}.pdf", dpi=300, bbox_inches='tight')
+    plt.close() # Close the plot to free up memory
 
 def plot_boxplot(trainloader_eval, loo_score, rwg_weights, foldername, filename, waterbirds=True):
     groups = [group for _, _, group in trainloader_eval.dataset]
@@ -68,7 +170,21 @@ def plot_boxplot(trainloader_eval, loo_score, rwg_weights, foldername, filename,
         "Group": groups_tensor.numpy()
     })
 
-    df['Group'] = df['Group'].astype('category')
+    fig, ax = plt.subplots()
+
+    # 2. Prepare data: Matplotlib needs a list of arrays, one for each group's scores
+    unique_groups = sorted(df['Group'].unique())
+    grouped_scores = [df['LOO Score'][df['Group'] == group] for group in unique_groups]
+
+    # 3. Plot with ax.violinplot instead of sns.violinplot
+    # Add quantiles, medians, and extrema to mimic the box plot inside
+    parts = ax.violinplot(
+        grouped_scores,
+        showmedians=True,
+        showextrema=True,
+        quantiles=[[0.25, 0.75] for _ in unique_groups] # Shows the IQR range
+    )
+
     
     
     # plt.figure(figsize=(3.5, 2.8)) 
