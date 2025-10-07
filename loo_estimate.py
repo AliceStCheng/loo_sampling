@@ -8,11 +8,8 @@ from torch.func import jacrev, vmap
 import torch.nn.functional as F
 
 
-def get_prediction_vars(net, trainloader_vars, weight_decay, nc=2, version='kfac', device='cuda'):
-    if version == 'kfac':
-        hessian_structure = 'kron'
-    elif version == 'diag':
-        hessian_structure = 'diag'
+def get_prediction_vars(net, trainloader_vars, weight_decay, nc=2, version='diag', device='cuda'):
+    hessian_structure = 'diag'
     laplace_object = Laplace(
         net, 'classification',
         subset_of_weights='last_layer',

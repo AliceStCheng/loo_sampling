@@ -22,12 +22,12 @@ def save_network(model, epoch, dir_path=''):
 def clamp(eps, input):
     input[input >= 0] = torch.clamp(input[input >= 0], eps, (1 - eps))
     input[input < 0] = torch.clamp(input[input < 0], -(1 - eps), -eps)
-    return input.cpu().numpy()
+    return input.cpu()
 
 def write_to_csv(dir_path, file_name, data):
     os.makedirs(dir_path, exist_ok=True)
     df = pd.DataFrame(data)    
-    df.to_csv(f"{dir_path}/{file_name}", index=False)
+    df.to_csv(f"{dir_path}/{file_name}", index=False, header=False)
 
 def show_notification(title, message):
     """Displays a desktop notification."""

@@ -1,0 +1,3 @@
+python main.py --alg louis
+python main.py --alg rwg
+python main.py --alg erm

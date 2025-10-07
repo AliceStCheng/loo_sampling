@@ -4,8 +4,10 @@
 /models/
 /archive/
 /backup/
+/to_repo/
 
 /backup.py
+/.vscode/
 
 __pycache__/
 .ipynb_checkpoints/
