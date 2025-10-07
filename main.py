@@ -30,7 +30,7 @@ It handles data loading, model setup (ResNet50), training, evaluation.
 """
 
 def main(args):
-    N_runs = 1
+    N_runs = 5
     seeds_used = []
 
     # Plots and results saved here.
