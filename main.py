@@ -108,6 +108,7 @@ def main(args):
             sampler = torch.utils.data.WeightedRandomSampler(loo_score, len(loo_score), replacement=True) # doesn't work for 1 as loo score is approaching zero as lam approaches 1.0
             resampled_train_loader = torch.utils.data.DataLoader(train_data, batch_size=4, sampler=sampler) # RWG had 2 but that's too small for BatchNorm
 
+        # initiate model
         model = models.resnet50(pretrained=True)
         num_ftrs = model.fc.in_features
         model.fc = nn.Linear(num_ftrs, wb.n_classes)
