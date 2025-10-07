@@ -27,7 +27,7 @@ def clamp(eps, input):
 def write_to_csv(dir_path, file_name, data):
     os.makedirs(dir_path, exist_ok=True)
     df = pd.DataFrame(data)    
-    df.to_csv(f"{dir_path}/{file_name}", index=False)
+    df.to_csv(f"{dir_path}/{file_name}", index=False, header=False)
 
 def show_notification(title, message):
     """Displays a desktop notification."""
