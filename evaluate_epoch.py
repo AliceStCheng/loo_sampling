@@ -37,3 +37,16 @@ def evaluate_train(model, opt, train_loader, eps=1e-9):
 
     return res_list, logits_list
 
+def get_loss(loader, model):
+    model.eval()
+    loss_fn = torch.nn.CrossEntropyLoss()
+    total_loss = 0.0
+    
+    with torch.no_grad():
+        for X, y, _ in loader:
+            X, y = X.cuda(), y.cuda()
+            y_hat = model(X) 
+            loss = loss_fn(y_hat, y.long())
+            total_loss += loss.item()
+            
+    return total_loss

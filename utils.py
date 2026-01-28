@@ -46,9 +46,50 @@ def get_group_frequencies(train_group_labels):
     # print(f"\n\n\nGroup based sample weights (first 10): {sample_weights[::20]}\n")
     return group_counts, sample_weights
        
+# def evaluate_metrics(loader, model):
+#     errors_by_group = torch.zeros(4)
+#     group_totals = torch.zeros(4)
+#     all_y = []
+#     all_y_hat_probs = []
+
+#     model.eval()
+#     with torch.no_grad():
+#         for X, y, metadata in loader:
+#             X, y, metadata = X.cuda(), y.cuda(), metadata.cuda()
+
+#             group = metadata[:, 0] * 2 + metadata[:, 1]
+
+#             logits = model(X).cpu()  # shape: [N, 2]
+#             preds = logits.argmax(dim=1)  # shape: [N]
+#             probs = torch.softmax(logits, dim=1)[:, 1]  # P(class 1)
+
+#             mismatches = preds != y.cpu()
+#             for g in group[mismatches]:
+#                 # print(group)
+#                 errors_by_group[int(g.item())] += 1
+#             for g in group:
+#                 group_totals[int(g.item())] += 1
+
+#             all_y.append(y.cpu())
+#             all_y_hat_probs.append(probs.cpu())
+
+#     all_y = torch.cat(all_y).squeeze().numpy()
+#     all_y_hat_probs = torch.cat(all_y_hat_probs).numpy()
+
+#     group_accs = (group_totals - errors_by_group) / group_totals
+#     auc = float(roc_auc_score(all_y, all_y_hat_probs))
+#     avg_acc = float(((all_y_hat_probs > 0.5) == all_y).mean())
+#     wacc = group_accs.min().item()
+
+#     return auc, avg_acc, wacc
+
 def evaluate_metrics(loader, model):
-    errors_by_group = torch.zeros(4)
-    group_totals = torch.zeros(4)
+    # --- FIX: Initialize these variables first! ---
+    # We use .cuda() so we can do math without moving data back and forth
+    group_totals = torch.zeros(4, device='cuda')
+    correct_by_group = torch.zeros(4, device='cuda')
+    # ----------------------------------------------
+
     all_y = []
     all_y_hat_probs = []
 
@@ -59,16 +100,16 @@ def evaluate_metrics(loader, model):
 
             group = metadata[:, 0] * 2 + metadata[:, 1]
 
-            logits = model(X).cpu()  # shape: [N, 2]
-            preds = logits.argmax(dim=1)  # shape: [N]
-            probs = torch.softmax(logits, dim=1)[:, 1]  # P(class 1)
+            logits = model(X)
+            preds = logits.argmax(dim=1)
+            probs = torch.softmax(logits, dim=1)[:, 1]
 
-            mismatches = preds != y.cpu()
-            for g in group[mismatches]:
-                # print(group)
-                errors_by_group[int(g.item())] += 1
-            for g in group:
-                group_totals[int(g.item())] += 1
+            correct_mask = (preds == y)
+            
+            # --- FIX: Use the initialized variables ---
+            group_totals += torch.bincount(group, minlength=4)
+            correct_by_group += torch.bincount(group[correct_mask], minlength=4)
+            # ------------------------------------------
 
             all_y.append(y.cpu())
             all_y_hat_probs.append(probs.cpu())
@@ -76,12 +117,20 @@ def evaluate_metrics(loader, model):
     all_y = torch.cat(all_y).squeeze().numpy()
     all_y_hat_probs = torch.cat(all_y_hat_probs).numpy()
 
-    group_accs = (group_totals - errors_by_group) / group_totals
+    # Move to CPU only at the very end for the final division
+    group_totals = group_totals.cpu()
+    correct_by_group = correct_by_group.cpu()
+
+    # Avoid division by zero
+    group_accs = torch.zeros_like(group_totals)
+    mask = group_totals > 0
+    group_accs[mask] = correct_by_group[mask] / group_totals[mask]
+    
     auc = float(roc_auc_score(all_y, all_y_hat_probs))
     avg_acc = float(((all_y_hat_probs > 0.5) == all_y).mean())
     wacc = group_accs.min().item()
 
-    return auc, avg_acc, wacc
+    return auc, avg_acc, wacc, group_accs
 
 def get_loader_targets(loader):
     all_labels = []

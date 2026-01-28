@@ -7,7 +7,7 @@ import os
 import numpy as np
 
 
-def plot_violinplot(trainloader_eval, loo_score, rwg_weights, foldername, filename):
+def plot_violinplot(trainloader_eval, loo_score, rwg_weights, foldername, filename, group_names):
     """
     Generates and saves a violin plot of LOO scores, grouped by category, 
     with mean RWG weights overlaid as copmarison.
@@ -16,7 +16,13 @@ def plot_violinplot(trainloader_eval, loo_score, rwg_weights, foldername, filena
     groups = [group for _, _, group in trainloader_eval.dataset]
 
     # Define group names for the Waterbirds dataset
-    group_names = ['WB_W', 'LB_W', 'WB_L', 'LB_L']
+    # group_names = ['WB_W', 'LB_W', 'WB_L', 'LB_L']
+    # group_names = [
+    #     'Non-Blond\nFemale', # (0, 0)
+    #     'Blond\nFemale',     # (1, 0)
+    #     'Non-Blond\nMale',   # (0, 1) 
+    #     'Blond\nMale'        # (1, 1) - Typically the smallest/hardest group
+    # ]
     unique_tensor_tuples = sorted(list(set(tuple(t.tolist()) for t in groups)))
     group_map = {tensor_tuple: i for i, tensor_tuple in enumerate(unique_tensor_tuples)}
     group_ids = [group_map[tuple(t.tolist())] for t in groups]
@@ -40,10 +46,10 @@ def plot_violinplot(trainloader_eval, loo_score, rwg_weights, foldername, filena
 
     unique_groups = sorted(df['Group'].unique())
     print(unique_groups)
-    # grouped_scores = [df['LOO Score'][df['Group'] == group] for group in unique_groups]
-    # parts = ax.violinplot(
-    #     grouped_scores,
-    #     )
+    grouped_scores = [df['LOO Score'][df['Group'] == group] for group in unique_groups]
+    parts = ax.violinplot(
+        grouped_scores,
+        )
 
     # Calculate the mean RWG weight for each group to overlay on the plot
     group_rwg_weights = df.groupby('Group')['RWG weights'].mean()

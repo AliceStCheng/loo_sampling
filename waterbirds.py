@@ -44,12 +44,26 @@ class WBDataset:
         g = torch.Generator()
         g.manual_seed(self.seed)
 
+        loader_kwargs = {
+            'batch_size': self.batch_size,
+            'num_workers': 4,       # Allows 4 CPU cores to load data in parallel
+            'pin_memory': True,     # speeds up transfer from CPU RAM to GPU VRAM
+            'generator': g
+        }
+
+        eval_kwargs = {
+            'batch_size': 128, 
+            'num_workers': 4, 
+            'pin_memory': True, 
+            'generator': g
+        }
+
         # Create dataloaders
-        self.trainloader = DataLoader(self.train_dataset, batch_size=self.batch_size, shuffle=True, generator=g)
-        self.trainloader_eval = DataLoader(self.train_dataset, batch_size=128, shuffle=False, generator=g)
-        self.trainloader_vars = DataLoader(self.train_vars_dataset, batch_size=128, shuffle=False, generator=g)
-        self.val_loader = DataLoader(self.val_dataset, batch_size=128, shuffle=False, generator=g)
-        self.test_loader = DataLoader(self.test_dataset, batch_size=128, shuffle=False, generator=g)
+        self.trainloader = DataLoader(self.train_dataset, shuffle=True, **loader_kwargs)
+        self.trainloader_eval = DataLoader(self.train_dataset, shuffle=False, **eval_kwargs)
+        self.trainloader_vars = DataLoader(self.train_vars_dataset, shuffle=False, **eval_kwargs)
+        self.val_loader = DataLoader(self.val_dataset, shuffle=False, **eval_kwargs)
+        self.test_loader = DataLoader(self.test_dataset, shuffle=False, **eval_kwargs)
 
     def get_transform_cub(self, train, augment_data):
         scale = 256.0 / 224.0

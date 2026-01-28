@@ -1,3 +1,4 @@
-python main.py --alg louis
-python main.py --alg rwg
-python main.py --alg erm
+python main.py --alg louis --louis_batch_size 4
+python main.py --alg louis --louis_batch_size 2
+# python main.py --alg rwg
+# python main.py --alg erm
