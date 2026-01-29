@@ -81,7 +81,7 @@ def evaluate_metrics(loader, model):
     avg_acc = float(((all_y_hat_probs > 0.5) == all_y).mean())
     wacc = group_accs.min().item()
 
-    return auc, avg_acc, wacc
+    return auc, avg_acc, wacc, group_accs
 
 def get_loader_targets(loader):
     all_labels = []

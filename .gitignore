@@ -1,10 +1,13 @@
 /plots/
 /results/
+/Plots/
+/Results/
 /data/
 /models/
 /archive/
 /backup/
 /to_repo/
+data_resized/
 
 /backup.py
 /.vscode/
@@ -12,3 +15,4 @@
 __pycache__/
 .ipynb_checkpoints/
 
+run_from _batch_loo_wb.ipynb
