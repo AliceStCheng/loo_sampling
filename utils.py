@@ -41,6 +41,7 @@ def get_group_frequencies(train_group_labels):
     print(f"\n\nGroup Counts: {group_counts}\n\n\n")
     sample_weights = torch.zeros(len(train_group_labels), dtype=torch.float32)
     for group_label, group_count in group_counts.items():
+        print(f"Group {group_label} has {group_count} samples.")
         mask = (train_group_labels == group_label)
         sample_weights[mask] = 1.0 / group_count
     # print(f"\n\n\nGroup based sample weights (first 10): {sample_weights[::20]}\n")

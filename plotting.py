@@ -7,7 +7,7 @@ import os
 import numpy as np
 
 
-def plot_violinplot(trainloader_eval, loo_score, rwg_weights, foldername, filename, group_names):
+def plot_violinplot(trainloader_eval, loo_score, rwg_weights, foldername, filename):
     """
     Generates and saves a violin plot of LOO scores, grouped by category, 
     with mean RWG weights overlaid as copmarison.
@@ -16,7 +16,7 @@ def plot_violinplot(trainloader_eval, loo_score, rwg_weights, foldername, filena
     groups = [group for _, _, group in trainloader_eval.dataset]
 
     # Define group names for the Waterbirds dataset
-    # group_names = ['WB_W', 'LB_W', 'WB_L', 'LB_L']
+    group_names = ['WB_W', 'LB_W', 'WB_L', 'LB_L']
     # group_names = [
     #     'Non-Blond\nFemale', # (0, 0)
     #     'Blond\nFemale',     # (1, 0)
